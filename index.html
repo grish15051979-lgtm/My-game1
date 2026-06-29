@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10-in-1 Game Arcade</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #1a1a2e; color: #fff; padding: 20px; text-align: center; }
+        h1 { margin-bottom: 20px; color: #00f2fe; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; max-width: 1000px; margin: 0 auto; }
+        .card { background: #16213e; padding: 20px; border-radius: 10px; cursor: pointer; border: 2px solid #0f3460; transition: 0.3s; }
+        .card:hover { border-color: #00f2fe; transform: translateY(-5px); }
+        .game-container { display: none; max-width: 600px; margin: 20px auto; background: #16213e; padding: 20px; border-radius: 10px; border: 2px solid #00f2fe; }
+        .btn { background: #00f2fe; color: #000; border: none; padding: 10px 20px; font-weight: bold; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+        .btn:hover { background: #4facfe; }
+        .back-btn { background: #e94560; color: #fff; margin-bottom: 20px; }
+        .back-btn:hover { background: #ff6b81; }
+        canvas { background: #111; display: block; margin: 10px auto; border: 2px solid #fff; }
+        .board { display: grid; grid-template-columns: repeat(3, 100px); gap: 5px; justify-content: center; margin: 20px auto; }
+        .cell { width: 100px; height: 100px; background: #0f3460; font-size: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        input[type="number"], input[type="text"] { padding: 8px; font-size: 1rem; width: 100px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="lobby">
+        <h1>🎮 10-in-1 Game Arcade 🎮</h1>
+        <div class="grid">
+            <div class="card" onclick="startLinearGame(1)">🍏 1. Snake</div>
+            <div class="card" onclick="startLinearGame(2)">❌ 2. Tic-Tac-Toe</div>
+            <div class="card" onclick="startLinearGame(3)">🔢 3. Guess Number</div>
+            <div class="card" onclick="startLinearGame(4)">🪨 4. Rock Paper Scissors</div>
+            <div class="card" onclick="startLinearGame(5)">🔴 5. Click Catcher</div>
+            <div class="card" onclick="startLinearGame(6)">🪵 6. Pong Simple</div>
+            <div class="card" onclick="startLinearGame(7)">⏱️ 7. Reflex Test</div>
+            <div class="card" onclick="startLinearGame(8)">🪙 8. Coin Flip</div>
+            <div class="card" onclick="startLinearGame(9)">📝 9. Word Scramble</div>
+            <div class="card" onclick="startLinearGame(10)">🧠 10. Memory Match</div>
+        </div>
+    </div>
+
+    <div id="game-zone" style="display: none;">
+        <button class="btn back-btn" onclick="showLobby()">⬅️ Back to Menu</button>
+        <h2 id="game-title">Game Title</h2>
+        <div id="game-content"></div>
+    </div>
+
+    <script>
+        const lobby = document.getElementById('lobby');
+        const gameZone = document.getElementById('game-zone');
+        const gameTitle = document.getElementById('game-title');
+        const gameContent = document.getElementById('game-content');
+        let gameInterval;
+
+        function showLobby() {
+            clearInterval(gameInterval);
+            gameZone.style.display = 'none';
+            lobby.style.display = 'block';
+            gameContent.innerHTML = '';
+        }
+
+        function startLinearGame(gameId) {
+            lobby.style.display = 'none';
+            gameZone.style.display = 'block';
+            clearInterval(gameInterval);
+            
+            if(gameId === 1) playSnake();
+            if(gameId === 2) playTicTacToe();
+            if(gameId === 3) playGuessNumber();
+            if(gameId === 4) playRPS();
+            if(gameId === 5) playClickCatcher();
+            if(gameId === 6) playPong();
+            if(gameId === 7) playReflex();
+            if(gameId === 8) playCoinFlip();
+            if(gameId === 9) playWordScramble();
+            if(gameId === 10) playMemory();
+        }
+
+        // --- 1. SNAKE GAME ---
+        function playSnake() {
+            gameTitle.innerText = "Snake Game (Use Arrow Keys)";
+            gameContent.innerHTML = '<canvas id="snakeCanvas" width="300" height="300"></canvas>';
+            const canvas = document.getElementById('snakeCanvas');
+            const ctx = canvas.getContext('2d');
+            let box = 15, snake = [{x: 9*box, y: 9*box}], dir = "RIGHT", food = {x: Math.floor(Math.random()*20)*box, y: Math.floor(Math.random()*20)*box};
+            
+            document.onkeydown = e => {
+                if(e.keyCode == 37 && dir != "RIGHT") dir = "LEFT";
+                else if(e.keyCode == 38 && dir != "DOWN") dir = "UP";
+                else if(e.keyCode == 39 && dir != "LEFT") dir = "RIGHT";
+                else if(e.keyCode == 40 && dir != "UP") dir = "DOWN";
+            };
+
+            gameInterval = setInterval(() => {
+                ctx.fillStyle = "#111"; ctx.fillRect(0,0,300,300);
+                for(let i=0; i<snake.length; i++) { ctx.fillStyle = i==0?"#00f2fe":"#fff"; ctx.fillRect(snake[i].x, snake[i].y, box, box); }
+                ctx.fillStyle = "red"; ctx.fillRect(food.x, food.y, box, box);
+                let headX = snake[0].x, headY = snake[0].y;
+                if(dir == "LEFT") headX -= box; if(dir == "UP") headY -= box;
+                if(dir == "RIGHT") headX += box; if(dir == "DOWN") headY += box;
+                if(headX == food.x && headY == food.y) { food = {x: Math.floor(Math.random()*20)*box, y: Math.floor(Math.random()*20)*box}; }
+                else { snake.pop(); }
+                let newHead = {x: headX, y: headY};
+                if(headX<0 || headY<0 || headX>=300 || headY>=300 || snake.some(s => s.x==newHead.x && s.y==newHead.y)) { alert("Game Over!"); startLinearGame(1); }
+                snake.unshift(newHead);
+            }, 100);
+        }
+
+        // --- 2. TIC TAC TOE ---
+        function playTicTacToe() {
+            gameTitle.innerText = "Tic-Tac-Toe";
+            gameContent.innerHTML = '<div class="board" id="bt"></div><h3 id="ts">Your Turn (X)</h3>';
+            let b = ["","","","","","","","",""], p = "X";
+            const bt = document.getElementById('bt');
+            for(let i=0; i<9; i++) {
+                let c = document.createElement('div'); c.className = 'cell';
+                c.onclick = () => {
+                    if(!b[i]) { b[i] = p; c.innerText = p; if(checkW()) return; p="O"; document.getElementById('ts').innerText="AI Thinking..."; setTimeout(ai, 500); }
+                };
+                bt.appendChild(c);
+            }
+            function ai() {
+                let empty = b.map((v,i)=>v===""?i:null).filter(v=>v!==null);
+                if(empty.length > 0) { let move = empty[Math.floor(Math.random()*empty.length)]; b[move]="O"; bt.children[move].innerText="O"; if(checkW()) return; p="X"; document.getElementById('ts').innerText="Your Turn (X)"; }
+            }
+            function checkW() {
+                const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+                for(let w of wins) if(b[w[0]] && b[w[0]]==b[w[1]] && b[w[0]]==b[w[2]]) { alert(b[w[0]] + " Wins!"); startLinearGame(2); return true; }
+                if(!b.includes("")) { alert("Draw!"); startLinearGame(2); return true; }
+                return false;
+            }
+        }
+
+        // --- 3. GUESS THE NUMBER ---
+        function playGuessNumber() {
+            gameTitle.innerText = "Guess the Number (1-100)";
+            let num = Math.floor(Math.random()*100)+1;
+            gameContent.innerHTML = '<input type="number" id="gNum" min="1" max="100"><br><button class="btn" onclick="checkG()">Guess</button><p id="gRes" style="margin-top:10px;"></p>';
+            window.checkG = () => {
+                let val = document.getElementById('gNum').value;
+                let res = document.getElementById('gRes');
+                if(val == num) { res.innerText = "🎉 Correct! Number was " + num; }
+                else if(val < num) { res.innerText = "📉 Too Low!"; }
+                else { res.innerText = "📈 Too High!"; }
+            };
+        }
+
+        // --- 4. ROCK PAPER SCISSORS ---
+        function playRPS() {
+            gameTitle.innerText = "Rock Paper Scissors";
+            gameContent.innerHTML = '<button class="btn" onclick="rpsMatch(\'✊\')">✊ Rock</button> <button class="btn" onclick="rpsMatch(\'✋\')">✋ Paper</button> <button class="btn" onclick="rpsMatch(\'✌️\')">✌️ Scissors</button><h3 id="rpsRes" style="margin-top:20px;"></h3>';
+            window.rpsMatch = (u) => {
+                let opts = ['✊', '✋', '✌️'], bot = opts[Math.floor(Math.random()*3)], r = "";
+                if(u==bot) r="Tie!";
+                else if((u=='✊'&&bot=='✌️') || (u=='✋'&&bot=='✊') || (u=='✌️'&&bot=='✋')) r="You Win!";
+                else r="You Lose!";
+                document.getElementById('rpsRes').innerHTML = `You: ${u} vs Bot: ${bot} <br><b>${r}</b>`;
+            };
+        }
+
+        // --- 5. CLICK CATCHER ---
+        function playClickCatcher() {
+            gameTitle.innerText = "Click Catcher (Catch the Green Ball)";
+            gameContent.innerHTML = '<canvas id="ccCanvas" width="300" height="300"></canvas><h3>Score: <span id="ccS">0</span></h3>';
+            let canvas = document.getElementById('ccCanvas'), ctx = canvas.getContext('2d'), score = 0;
+            let target = {x: 150, y: 150, r: 20};
+            function moveT() { target.x = Math.random()*260+20; target.y = Math.random()*260+20; }
+            canvas.onclick = (e) => {
+                let rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+                if(Math.hypot(mx-target.x, my-target.y) < target.r) { score++; document.getElementById('ccS').innerText = score; moveT(); }
